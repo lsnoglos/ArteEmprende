@@ -42,6 +42,9 @@ jobs:
       - name: Verificar catálogo sincronizado
         run: |
           node -e "const c=require('./site/catalogo.json');console.log(c.b.length,'negocios y',c.p.length,'productos')"
+      - name: Versionar los estilos y el código del catálogo
+        run: |
+          sed -i "s|src=\"app.js\"|src=\"app.js?v=$GITHUB_SHA\"|;s|href=\"style.css\"|href=\"style.css?v=$GITHUB_SHA\"|" site/index.html
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site
