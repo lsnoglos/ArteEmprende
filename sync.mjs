@@ -55,7 +55,7 @@ if(process.env.SHEETS_TOKEN){
  assert.equal(items.shift().join('|'),'ID|ID negocio|Producto|Categoría|Imagen|Estado|Visible|Descripción|Precio (C$)|Descuento (%)|Promoción hasta|Promoción desde')
  const data=catalog(shops,items)
  const panel=valueRanges[2]?.values?.[0]?.[0]
- if(typeof panel==='string'&&/^https:\/\/script\.google\.com\/(?:macros|a\/macros\/[a-zA-Z0-9.-]+|a\/[a-zA-Z0-9.-]+\/macros)\/s\/[\w-]+\/exec$/.test(panel))data.panel=panel
+ if(typeof panel==='string'&&/^https:\/\/script\.google\.com\/(?:macros|a\/macros\/[a-zA-Z0-9.-]+|a\/[a-zA-Z0-9.-]+\/macros)\/s\/[\w-]+\/exec$/.test(panel))data.panel='https://script.google.com/macros/s/'+panel.split('/').at(-2)+'/exec'
  await syncImages(data,SHEETS_TOKEN)
  writeFileSync('site/catalogo.json',JSON.stringify(data))
 }else if(process.env.SHEET_ID)throw Error('Falta autorización')
