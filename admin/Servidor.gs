@@ -16,7 +16,7 @@ function bloqueo_(fn){
 function url_(){
   const url=ScriptApp.getService().getUrl()
   exigir_(/^https:\/\/script\.google\.com\/(?:macros|a\/macros\/[a-zA-Z0-9.-]+|a\/[a-zA-Z0-9.-]+\/macros)\/s\/[\w-]+\/exec$/.test(url||''),'Implementá primero como aplicación web.')
-  return url
+  return 'https://script.google.com/macros/s/' + url.split('/').slice(-2).join('/')
 }
 function activar_(){
   const cat=SpreadsheetApp.openById(CATALOGO_)
