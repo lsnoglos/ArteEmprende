@@ -6,14 +6,17 @@ with sync_playwright() as t:
   page.on('pageerror',lambda e:print(e))
   page.goto('http://localhost:8123')
   page.wait_for_selector('.card')
+  assert page.locator('.shop').count()==6
   page.set_default_timeout(5000)
   assert page.evaluate('document.body.scrollWidth<=innerWidth')
+  assert page.locator('.hero img').evaluate('img => img.naturalWidth > 0')
   for s in page.locator('.shop').all():
    s.click()
    assert page.locator('#count').inner_text().startswith('30 ')
   page.locator('.heart').first.click()
   page.reload()
   page.wait_for_selector('.card')
+  assert page.locator('.shop').count()==6
   page.click('#saved')
   assert page.locator('.card').count()==1
   page.locator('.card').first.click()
