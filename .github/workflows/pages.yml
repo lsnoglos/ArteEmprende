@@ -12,7 +12,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   build:
-    if: github.event_name != 'schedule' || vars.SHEET_ID != ''
+    if: github.repository == 'lsnoglos/ArteEmprende' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -28,18 +28,20 @@ jobs:
           python -m http.server 8123 -d site &
           python smoke.py
       - id: google
-        if: vars.SHEET_ID != ''
         uses: google-github-actions/auth@v3
         with:
-          workload_identity_provider: ${{ vars.WIF_PROVIDER }}
-          service_account: ${{ vars.SHEETS_READER }}
+          workload_identity_provider: projects/316624408312/locations/global/workloadIdentityPools/arte-pages/providers/github
+          service_account: arte-lector@arteemprende.iam.gserviceaccount.com
           token_format: access_token
           access_token_scopes: https://www.googleapis.com/auth/spreadsheets.readonly
           create_credentials_file: false
       - run: node sync.mjs
         env:
-          SHEET_ID: ${{ vars.SHEET_ID }}
+          SHEET_ID: 1jTyu6EeLdqS2_Pq2i-v--CcPJNwXX3hkDnnKe490E-0
           SHEETS_TOKEN: ${{ steps.google.outputs.access_token }}
+      - name: Verificar catálogo sincronizado
+        run: |
+          node -e "const c=require('./site/catalogo.json');console.log(c.b.length,'negocios y',c.p.length,'productos')"
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site
