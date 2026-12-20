@@ -4,7 +4,7 @@ on:
     branches: [main]
   workflow_dispatch:
   schedule:
-    - cron: '17 * * * *'
+    - cron: '7,17,27,37,47,57 * * * *'
 permissions:
   contents: read
 concurrency:
@@ -28,12 +28,14 @@ jobs:
           npm install --no-save --no-package-lock --ignore-scripts sharp@0.34.5
           node --check site/app.js
           node test.mjs
+          node admin/test.mjs
           node test-images.mjs
       - if: github.event_name != 'schedule'
         run: |
           python -m pip install playwright==1.55.0
           python -m http.server 8123 -d site &
           python smoke.py
+          python admin/ui-test.py
       - id: google
         uses: google-github-actions/auth@v3
         with:

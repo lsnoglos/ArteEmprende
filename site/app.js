@@ -54,7 +54,7 @@ const calendar=new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Managua',year:
 const today=()=>calendar.format(new Date())
 const format=new Intl.NumberFormat('es-NI',{minimumFractionDigits:2,maximumFractionDigits:2})
 const money=cents=>'C$ '+format.format(cents/100)
-const discounted=x=>Boolean(x.cents&&x.discount&&x.until>=today())
+const discounted=x=>Boolean(x.cents&&x.discount&&x.until>=today()&&(!x.from||x.from<=today()))
 function inquiry(x,s){
  const promo=discounted(x)?' con '+x.discount+'% de descuento':''
  const text='¡Hola, '+s.name+'! Me interesa «'+x.name+'»'+promo+'. ¿Me podría dar más información sobre este producto?'
@@ -75,7 +75,11 @@ function showPrice(x){
 }
 async function start(){
  const response=await fetch('catalogo.json?v='+Date.now(),{cache:'no-store'})
- const {b,p}=await response.json()
+ const {b,p,panel}=await response.json()
+ if(panel&&/^https:\/\/script\.google\.com\/(?:macros|a\/macros\/[a-zA-Z0-9.-]+|a\/[a-zA-Z0-9.-]+\/macros)\/s\/[\w-]+\/exec$/.test(panel)){
+   $('admin').href=panel
+   $('admin').hidden=false
+ }
  const shops=new Map(b.map(x=>[x.id,x]))
  let shop,category='',onlySaved=false,limit=12
  const favorites=new Set()

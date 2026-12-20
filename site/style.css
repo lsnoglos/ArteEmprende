@@ -45,3 +45,4 @@ dialog{width:min(92%,480px);padding:0;border:0;border-radius:22px;color:inherit;
 @media(prefers-reduced-motion:no-preference){
  .shop img.progressive,.card img.progressive,#photo{transition:opacity .24s ease,transform .35s ease}
 }
+#admin:not([hidden]){display:block;margin:0 auto 22px;width:fit-content;border:1px solid #eee6cc;border-radius:30px;padding:10px 18px;font-weight:600}

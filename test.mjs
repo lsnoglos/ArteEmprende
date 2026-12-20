@@ -16,3 +16,5 @@ assert.deepEqual(pricing(500,20,end),{cents:50000,discount:20,until:'2026-12-20'
 assert.deepEqual(pricing(199.95,20,undefined),{cents:19995})
 for(const value of [0,101,-1,undefined,'abc'])assert.equal(pricing(50,value,end).discount,undefined)
 assert.deepEqual(pricing('',20,end),{})
+assert.equal(pricing(500,20,end,end-1).from,'2026-12-19')
+assert.equal(pricing(500,20,end,end+1).discount,undefined)

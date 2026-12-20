@@ -1,0 +1,203 @@
+<!DOCTYPE html><html lang="es"><head><base target="_top"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#faf8f2;color:#193d34;font:15px/1.45 system-ui,sans-serif}
+main,header{margin:auto;width:min(94%,1060px)}header,.row,article,nav{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header{padding:20px 0;justify-content:space-between}header strong{font:bold 26px Georgia}em{color:#b54124}h1,h2{font: bold clamp(24px,4vw,34px) Georgia;margin:8px 0 16px}
+button,input,select,textarea,a{font:inherit;color:inherit;padding:11px 14px;border-radius:12px;border:1px solid #ccd7cf;background:white;min-width:0;max-width:100%}
+button,a{cursor:pointer;font-weight:600;text-decoration:none}button:hover,button.on,.main{background:#164a39;color:white}button:disabled{opacity:.6;cursor:wait}
+section,article,dialog,.panel{background:white;border:1px solid #e1e3db;border-radius:18px;padding:18px;margin-bottom:12px}
+.grow{flex:1;min-width:140px;overflow-wrap:anywhere}small{display:block;color:#597065;font-size:13px;overflow-wrap:anywhere}
+nav{margin:18px 0;gap:7px}nav button{flex:auto}#stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:16px 0}
+#stats div{padding:15px;background:#f3e7ce;border-radius:16px}#stats b{display:block;font: bold 28px Georgia}
+#stats div:nth-child(2){background:#dceade}#stats div:nth-child(3){background:#ffe3d2}
+article strong{font-size:17px}article button{font-size:14px;padding:9px 13px}
+.tag{font-size:12px;color:#99351e;font-weight:700}#list{margin-top:16px}
+dialog{color:inherit;width:min(94%,610px);padding:22px;margin:auto;max-height:90dvh}dialog::backdrop{background:#09291f99}
+form{display:grid;grid-template-columns:1fr 1fr;gap:14px}label{display:grid;gap:5px;min-width:0;font-size:14px;font-weight:600}
+input,select,textarea{width:100%;font-size:16px;font-weight:400}input[type=checkbox]{width:20px;height:20px}
+.wide{grid-column:1/-1}#notice{position:sticky;top:4px;z-index:1;background:#f7e8ce;border-radius:12px;padding:12px;margin-bottom:12px}
+#notice:empty,#error:empty{display:none}#error{color:#a32a19}#preview{max-width:100%;max-height:170px;border-radius:10px}
+details{overflow-wrap:anywhere}summary{cursor:pointer}a{display:inline-block}#login{margin:12vh auto;width:min(100%,500px);padding:34px}
+@media(max-width:580px){#stats{grid-template-columns:1fr 1fr}article .grow{flex-basis:100%}article button{flex:auto}form{grid-template-columns:1fr}nav button{font-size:14px;padding:10px 8px}#account{width:100%}dialog{padding:16px}}
+</style></head><body>
+<header><strong>✦ Arte<em>Emprende</em></strong><div id="account"></div></header>
+<main><div id="notice" role="status"></div><div id="root"></div></main>
+<dialog id="modal" aria-labelledby="heading"><h2 id="heading"></h2><form id="fields"></form><p id="error" role="alert"></p></dialog>
+<script>
+const boot=__ARRANQUE__
+const $=id=>document.getElementById(id)
+const make=(tag,text='',cls='')=>{const e=document.createElement(tag);e.className=cls;e.textContent=text;return e}
+function btn(name,click,cls=''){const b=make('button',name,cls);b.type='button';b.onclick=click;return b}
+const root=$('root'),modal=$('modal'),form=$('fields')
+let data,tab='Productos',query='',pending=false
+function call(op,d={}){
+ return new Promise((resolve,reject)=>google.script.run.withSuccessHandler(resolve).withFailureHandler(reject).api(boot.token,op,d))
+}
+function notice(text){$('notice').textContent=text}
+function locked(value){pending=value;for(const b of document.querySelectorAll('button,select'))b.disabled=value}
+async function refresh(shop='',msg=''){
+ locked(true);notice('Cargando…')
+ try{data=await call('leer',{shop});render();notice(msg)}
+ catch(e){root.replaceChildren();$('account').replaceChildren();notice(e.message)}
+ finally{locked(false)}
+}
+function option(list,value){
+ const input=make('select')
+ for(const [key,name] of list)input.add(new Option(name,key))
+ input.value=value;return input
+}
+function card(name,desc,...controls){
+ const a=make('article'),body=make('div','','grow')
+ body.append(make('strong',name),make('small',desc));a.append(body,...controls);return a
+}
+function promo(r){
+ const day=new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Managua'}).format(new Date())
+ if(!r[9]||!r[10]||r[10]<day)return ''
+ return (r[11]&&r[11]>day?'Programada desde '+r[11]:'Activa')+' · '+r[9]+'% hasta '+r[10]
+}
+function render(){
+ const {admin,email,shops,shop,business,items}=data
+ $('account').replaceChildren(make('small',email),btn('Cerrar sesión',async()=>{try{await call('salir')}finally{boot.token='';data=null;root.replaceChildren();$('account').replaceChildren();notice('Sesión cerrada.')}}))
+ root.replaceChildren()
+ const head=make('section')
+ head.append(make('small',admin?'ADMINISTRACIÓN GENERAL':'MI NEGOCIO'),make('h1',business[1]+(business[7]==='Sí'?'':' · Suspendido')))
+ if(admin){
+  const sel=option(shops,shop);sel.setAttribute('aria-label','Negocio')
+  sel.onchange=()=>{query='';refresh(sel.value)}
+  head.append(sel,btn('+ Nuevo negocio',()=>edit('negocio')))
+ }
+ root.append(head)
+ const stats=make('div');stats.id='stats'
+ const active=items.filter(r=>r[6]==='Sí')
+ for(const [name,n] of [['Productos',items.length],['Visibles',active.length],['En promoción',active.filter(r=>promo(r).startsWith('Activa')).length],['Ocultos',items.length-active.length]]){
+  const box=make('div');box.append(make('b',n),name);stats.append(box)
+ }
+ root.append(stats)
+ const nav=make('nav')
+ for(const name of ['Productos','Negocio',...(admin?['Accesos']:[]),'Historial'])nav.append(btn(name,()=>{tab=name;render()},name===tab?'on':''))
+ root.append(nav)
+ if(tab==='Productos'){
+  const toolbar=make('div','','row'),q=make('input','','grow'),list=make('div');list.id='list'
+  q.type='search';q.placeholder='Buscar por nombre o categoría';q.value=query
+  toolbar.append(q,btn('+ Agregar producto',()=>edit('producto'),'main'))
+  root.append(toolbar,list)
+  function filter(){
+   query=q.value
+   list.replaceChildren()
+   for(const r of [...items].reverse().filter(r=>(r[2]+' '+r[3]).toLowerCase().includes(query.toLowerCase()))){
+    const show=r[6]==='Sí'
+    const row=card(r[2],[r[3],r[8]?'C$ '+Number(r[8]).toFixed(2):'Sin precio',r[5],show?'Visible':'Oculto'].join(' · '),
+     btn('Editar',()=>edit('producto',r)),btn(show?'Deshabilitar':'Reactivar',()=>save('visibilidad',{id:r[0],previous:r,visible:!show})))
+    if(promo(r))row.firstChild.append(make('div',promo(r),'tag'))
+    list.append(row)
+   }
+   if(!list.childElementCount)list.append(make('p','Sin productos para mostrar.'))
+  }
+  q.oninput=filter;filter()
+ }else if(tab==='Negocio'){
+  root.append(card(business[1],business[2]+' · '+business[5],btn('Editar negocio',()=>edit('negocio',business))))
+ }else if(tab==='Accesos'){
+  root.append(btn('+ Autorizar propietario',()=>edit('usuario'),'main'),make('p','Cada correo de propietario se asigna a un solo negocio. Los administradores se gestionan desde el registro privado.'))
+  for(const r of data.users.filter(r=>r[2]===shop||r[2]==='*'))root.append(card(r[0],r[1]+' · '+r[3],...(r[1]==='Propietario'?[btn('Editar acceso',()=>edit('usuario',r))]:[])))
+ }else{
+  const labels=['ID','Negocio','Producto','Categoría','Foto','Estado','Visible','Descripción','Precio','Descuento','Hasta','Desde']
+  for(const r of data.history){
+   const a=card(r[3],r[0]+' · '+r[1]+' · '+r[4])
+   const det=make('details');det.append(make('summary','Ver cambios'))
+   try{for(const [col,before,after] of JSON.parse(r[5])){
+    const names=r[3].includes('negocio')?['ID','Nombre','Dirección','WhatsApp','Publicar número','Rubro','Foto','Visible']:r[3].includes('propietario')?['Correo','Rol','Negocio','Estado']:labels
+    det.append(make('p',names[col-1]+' · '+(before||'—')+' → '+(after||'—')))
+   }}catch{}
+   a.append(det);root.append(a)
+  }
+  if(!data.history.length)root.append(make('p','Todavía no hay movimientos.'))
+ }
+}
+async function compress(file){
+ if(file.size>25*1024*1024)throw Error('Elegí una foto de hasta 25 MB.')
+ const img=await createImageBitmap(file)
+ const scale=Math.min(1,1500/Math.max(img.width,img.height))
+ const canvas=make('canvas');canvas.width=Math.max(1,Math.round(img.width*scale));canvas.height=Math.max(1,Math.round(img.height*scale))
+ const ctx=canvas.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(img,0,0,canvas.width,canvas.height);img.close()
+ return canvas.toDataURL('image/jpeg',.83)
+}
+async function save(op,d){
+ if(pending)return
+ locked(true);$('error').textContent=''
+ try{
+  const result=await call(op,{...d,shop:data.shop})
+  modal.close();query=''
+  await refresh(result.shop,op==='usuario'?'Acceso actualizado.':'Guardado. El catálogo público se actualizará en la próxima sincronización.')
+ }catch(e){if(modal.open)$('error').textContent=e.message;else notice(e.message)}
+ finally{locked(false)}
+}
+modal.oncancel=e=>{if(pending)e.preventDefault()}
+function edit(op,r){
+ const found=!!r
+ r=r||[]
+ $('error').textContent='';form.replaceChildren()
+ $('heading').textContent=op==='usuario'?'Acceso a '+data.business[1]:(found?'Editar ':'Crear ')+op
+ const controls={}
+ function field(key,title,v='',type='text',required=false,wide=false){
+   const label=make('label',title,wide?'wide':'')
+   const e=Array.isArray(type)?option(type.map(x=>[x,x]),v):make(type==='textarea'?'textarea':'input')
+   if(!Array.isArray(type)){
+    if(type!=='textarea')e.type=type
+    if(type==='checkbox'){e.checked=v;label.className='row wide'}
+    else e.value=v??''
+   }
+   controls[key]=e;e.name=key;e.required=required;label.append(e);form.append(label);return e
+ }
+ if(op==='producto'){
+  field('name','Nombre del producto',r[2],'text',true,true)
+  field('category','Categoría',r[3],'text',true)
+  field('status','Estado',r[5]||'Confirmado',['Confirmado','Propuesta'])
+  const price=field('price','Precio en C$',r[8],'number',true);price.min='.01';price.step='.01'
+  const off=field('off','Descuento en %',r[9],'number');off.min=0;off.max=100
+  field('from','Inicio opcional',r[11],'date')
+  field('until','Último día de descuento',r[10],'date')
+  field('info','Descripción',r[7],'textarea',false,true)
+  field('visible','Mostrar en el catálogo',!found||r[6]==='Sí','checkbox')
+ }else if(op==='negocio'){
+  field('name','Nombre del negocio',r[1],'text',true,true)
+  field('address','Dirección',r[2],'text',true,true)
+  field('type','Rubro',r[5],'text',true)
+  field('phone','WhatsApp de 8 dígitos',r[3],'tel')
+  field('publish','Publicar este número',r[4]==='Sí','checkbox')
+  if(data.admin)field('visible','Habilitar negocio y acceso',!found||r[7]==='Sí','checkbox')
+ }else{
+  field('email','Correo de Google',r[0],'email',true,true).readOnly=found
+  field('active','Permitir acceso',!found||r[3]==='Activo','checkbox')
+ }
+ let photo=''
+ if(op!=='usuario'){
+  const image=field('file',found?'Cambiar foto (opcional)':'Adjuntar foto',null,'file',false,true)
+  image.accept='image/*'
+  const preview=make('img');preview.id='preview';preview.hidden=true;form.append(preview)
+  image.onchange=async()=>{
+   photo='';preview.hidden=true;$('error').textContent=''
+   if(!image.files[0])return
+   locked(true)
+   try{photo=await compress(image.files[0]);preview.src=photo;preview.hidden=false}
+   catch(e){image.value='';$('error').textContent='No se pudo procesar la foto. Probá con JPG o PNG de hasta 25 MB.'}
+   finally{locked(false)}
+  }
+ }
+ const actions=make('div','','row wide')
+ const submit=make('button',op==='usuario'?'Guardar acceso':'Guardar y publicar','main');submit.type='submit'
+ actions.append(btn('Cancelar',()=>modal.close()),submit);form.append(actions)
+ form.onsubmit=e=>{
+  e.preventDefault()
+  const payload={id:r[0]||'',previous:r,create:!found,photo}
+  for(const [k,input] of Object.entries(controls))if(k!=='file')payload[k]=input.type==='checkbox'?input.checked:input.value
+  save(op,payload)
+ }
+ modal.showModal()
+}
+if(boot.token)refresh()
+else{
+ const box=make('section');box.id='login';box.append(make('h1','Acceso emprendedores'),make('p',boot.error||'Usá la cuenta de Google que autorizó el administrador.'))
+ if(boot.login){const a=make('a','Ingresar con Google','main');a.href=boot.login;box.append(a)}
+ root.append(box)
+}
+</script></body></html>
