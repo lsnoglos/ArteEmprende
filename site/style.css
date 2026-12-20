@@ -30,3 +30,11 @@ dialog{width:min(92%,480px);padding:0;border:0;border-radius:22px;color:inherit;
 @media(max-width:950px){.shop{flex-basis:31%}#grid{grid-template-columns:repeat(3,1fr)}nav{gap:15px}.hero div{padding:28px}}
 @media(max-width:760px){header{flex-wrap:wrap;gap:14px;padding:16px 0}.brand{font-size:23px}.brand svg{width:30px;margin-right:4px}#saved{font-size:12px;padding:9px}nav{order:3;width:100%;justify-content:center;gap:26px;font-size:14px}.hero{display:flex;flex-direction:column}.hero img{height:210px}.hero div{padding:26px}.hero p{font-size:15px}h1{font-size:clamp(36px,9.8vw,58px)}.shop{flex-basis:68%;height:190px}#grid{grid-template-columns:repeat(2,1fr);gap:20px 12px}.card h3{font-size:19px}.card small{font-size:10px}.card img{aspect-ratio:1}#catalogo .line{display:block}input{margin-top:16px;max-width:none;width:100%}#negocios,#catalogo{margin-top:32px}.line{gap:4px}.line h2{font-size:26px}.line button{width:34px;height:34px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+.price{display:flex;align-items:center;flex-wrap:wrap;gap:5px 10px;margin:12px 0 8px;line-height:1.3}
+.price strong{font-size:19px;font-weight:750;color:#164938}
+.price del{font-size:14px;color:#646960;font-weight:400}
+.sale{background:#ad391b;color:white;font-size:14px;padding:4px 9px;border-radius:20px}
+.price time,.price .estimate{width:100%;font-size:13px;font-weight:500}
+.price time{color:#a33519}
+#cost strong{font-size:25px}
+@media(max-width:480px){.card .price strong{font-size:17px}.card .price{gap:5px}.card .price del,.card .price time{font-size:12px}}

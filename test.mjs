@@ -10,3 +10,9 @@ assert.deepEqual(catalog([shop],[item]),{b:[],p:[]})
 shop[7]='Sí'
 shop[3]='invalido'
 assert.throws(()=>catalog([shop],[]))
+import {pricing} from './sync.mjs'
+const end=Date.UTC(2026,11,20)/86400000+25569
+assert.deepEqual(pricing(500,20,end),{cents:50000,estimated:true,discount:20,until:'2026-12-20'})
+assert.deepEqual(pricing(199.95,20,undefined,'Confirmado'),{cents:19995,estimated:false})
+for(const value of [0,101,-1,undefined,'abc'])assert.equal(pricing(50,value,end).discount,undefined)
+assert.deepEqual(pricing('',20,end),{})

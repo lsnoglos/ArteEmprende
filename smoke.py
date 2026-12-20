@@ -28,3 +28,21 @@ with sync_playwright() as t:
   page.fill('#search','ceramica')
   assert page.locator('.card').count()==10
   print(width,'OK')
+  # Synthetic offer in this browser only. No publication to Sheets.
+  import json
+  with open('site/catalogo.json') as file:
+   data=json.load(file)
+  data['p'][0].update(cents=50000,discount=20,until='2026-12-20',estimated=True)
+  page.route('**/catalogo.json*',lambda route:route.fulfill(json=data))
+  page.clock.install(time='2026-12-21T05:59:30Z')
+  page.goto('http://localhost:8123')
+  page.locator('.card').first.click()
+  assert '400' in page.inner_text('#cost strong')
+  assert '500' in page.inner_text('#cost del')
+  assert '20%' in page.inner_text('#cost .sale')
+  assert '20/12/2026' in page.inner_text('#cost time')
+  page.clock.fast_forward(32000)
+  assert page.locator('.sale').count()==0
+  assert '500' in page.inner_text('#cost strong')
+  assert '500' in page.locator('.card strong').first.inner_text()
+  print(width,'Promoción y vencimiento OK')

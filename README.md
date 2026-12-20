@@ -18,3 +18,6 @@ assertion.repository_id == '1504532294' && assertion.repository_owner_id == '168
 
 ## Edición
 Mantener encabezados y orden. En Negocios asignar ID único, nombre, dirección, rubro e imagen. En Productos enlazar ID negocio y asignar otro ID único. Usar letras minúsculas sin tildes, números y guiones para los ID. Usar Visible = Sí para publicar. Solo un número autorizado con Publicar número = Sí se incluirá en el JSON público. Todo número usado en WhatsApp resulta visible al visitante. Evitar datos internos en las columnas públicas. Guía contiene el índice de imágenes.
+
+## Precios y ofertas
+En Productos, I es el precio normal en córdobas. J recibe un porcentaje entero de 0 a 100 (escribir 20, sin el signo). K recibe el último día de promoción como fecha. L permite confirmar el precio independientemente del estado del producto. Los importes sin confirmar son referenciales. El catálogo mantiene el precio normal si falta el vencimiento o el descuento. Sin precio muestra «Consultar precio». Los cambios llegan con la sincronización y la promoción vence a medianoche de Nicaragua aunque no haya otro despliegue.

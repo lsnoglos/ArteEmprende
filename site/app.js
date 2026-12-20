@@ -18,6 +18,24 @@ function picture(file){
   return img
 }
 const normalize=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')
+const calendar=new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Managua',year:'numeric',month:'2-digit',day:'2-digit'})
+const today=()=>calendar.format(new Date())
+const format=new Intl.NumberFormat('es-NI',{minimumFractionDigits:2,maximumFractionDigits:2})
+const money=cents=>'C$ '+format.format(cents/100)
+function showPrice(x){
+ const line=el('section','','price')
+ if(!x.cents){
+   line.append(el('strong','Consultar precio'))
+   return line
+ }
+ const offer=x.discount&&x.until>=today()
+ const total=offer?Math.round(x.cents*(100-x.discount)/100):x.cents
+ line.append(el('strong',money(total)))
+ if(offer)line.append(el('del',money(x.cents)),el('b','−'+x.discount+'%','sale'))
+ if(x.estimated)line.append(el('span','Precio referencial','estimate'))
+ if(offer)line.append(el('time','Hasta el '+x.until.split('-').reverse().join('/')))
+ return line
+}
 async function start(){
  const response=await fetch('catalogo.json?v='+Date.now(),{cache:'no-store'})
  const {b,p}=await response.json()
@@ -31,7 +49,10 @@ async function start(){
  }
  const dialog=document.querySelector('dialog')
  $('close').onclick=()=>dialog.close()
+ let current
  function open(x){
+   current=x
+   $('cost').replaceChildren(showPrice(x))
    const s=shops.get(x.shop)
    $('photo').src='imagenes/'+x.img
    $('label').textContent=x.type+' · '+x.status
@@ -44,14 +65,14 @@ async function start(){
    $('contact').hidden=!active
    $('contact').removeAttribute('href')
    if(active)$('contact').href='https://wa.me/'+s.phone+'?text='+encodeURIComponent('¡Hola, '+s.name+'! Vi en ArteEmprende «'+x.name+'». ¿Lo tienen disponible? ¿Cuál es el precio?')
-   dialog.showModal()
+   if(!dialog.open)dialog.showModal()
  }
  function card(x){
    const article=el('article')
    const view=button('',()=>open(x),'card')
    const frame=el('div')
    frame.append(picture(x.img))
-   view.append(frame,el('small',x.type+' · '+x.status),el('h3',x.name),el('span',shops.get(x.shop).name+' ↗'))
+   view.append(frame,el('small',x.type+' · '+x.status),el('h3',x.name),showPrice(x),el('span',shops.get(x.shop).name+' ↗'))
    const heart=button('',()=>{
      if(favorites.has(x.id))favorites.delete(x.id)
      else favorites.add(x.id)
@@ -106,6 +127,21 @@ async function start(){
  for(const [id,dir] of [['prev',-1],['next',1]])$(id).onclick=()=>$('shops').scrollBy({left:dir*($('shops').firstChild.offsetWidth+16),behavior:'smooth'})
  $('more').onclick=()=>{limit+=12;render(false)}
  $('search').oninput=()=>render()
+ let last=today()
+ let timer
+ function checkDate(){
+   if(last!==today()){
+     last=today()
+     render(false)
+     if(dialog.open)open(current)
+   }
+   clearTimeout(timer)
+   // Check at each minute boundary, including midnight in Managua.
+   timer=setTimeout(checkDate,60010-Date.now()%60000)
+ }
+ document.addEventListener('visibilitychange',checkDate)
+ window.addEventListener('pageshow',checkDate)
+ checkDate()
  update()
  render()
 }
