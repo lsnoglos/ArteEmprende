@@ -53,3 +53,20 @@ with sync_playwright() as t:
   assert '500' in page.inner_text('#cost strong')
   assert '500' in page.locator('.card strong').first.inner_text()
   print(width,'Promoción y vencimiento OK')
+  page.close()
+ # Hold all gallery downloads to prove the catalog remains interactive.
+ demo=b.new_page(viewport={'width':390,'height':780})
+ held=[]
+ demo.route('**/imagenes/*.webp',lambda r:r.continue_() if 'portada' in r.request.url else held.append(r))
+ demo.goto('http://localhost:8123',wait_until='domcontentloaded')
+ demo.wait_for_selector('.card')
+ demo.wait_for_function("document.querySelector('.shop img').hasAttribute('src')")
+ assert demo.locator('.shop img[src], .card img[src]').count()<=4
+ assert demo.locator('.card').count()==12
+ demo.fill('#search','ceramica')
+ assert demo.locator('.card').count()==10
+ demo.unroute('**/imagenes/*.webp')
+ for route in held:route.continue_()
+ demo.locator('.card').first.scroll_into_view_if_needed()
+ demo.wait_for_selector('.card img.ready')
+ print('Carga progresiva OK')

@@ -38,3 +38,10 @@ dialog{width:min(92%,480px);padding:0;border:0;border-radius:22px;color:inherit;
 .price time{color:#a33519}
 #cost strong{font-size:25px}
 @media(max-width:480px){.card .price strong{font-size:17px}.card .price{gap:5px}.card .price del,.card .price time{font-size:12px}}
+.card>div,.shop{background-color:#e9dfcd}
+.shop{background-color:#465c4a}
+.progressive{opacity:0}
+.progressive.ready{opacity:1}
+@media(prefers-reduced-motion:no-preference){
+ .shop img.progressive,.card img.progressive,#photo{transition:opacity .24s ease,transform .35s ease}
+}

@@ -21,3 +21,10 @@ Mantener encabezados y orden. En Negocios asignar ID único, nombre, dirección,
 
 ## Precios y ofertas
 En Productos, I es el precio normal en córdobas. J recibe un porcentaje entero de 0 a 100 (escribir 20, sin el signo). K recibe el último día de promoción como fecha. El enlace a WhatsApp añade el porcentaje solo durante la promoción. El catálogo mantiene el precio normal si falta el vencimiento o el descuento. Sin precio muestra «Consultar precio». Los cambios llegan con la sincronización y la promoción vence a medianoche de Nicaragua aunque no haya otro despliegue.
+
+## Fotos en Google Drive
+Subir el archivo directamente a la carpeta de ArteEmprende. En Productos E o Negocios G pegar el enlace de Drive como texto, el ID o el nombre único del archivo. Para actualizarlo conservando el enlace, subir una nueva versión en Drive. La portada usa el nombre 16-portada-arteemprende. Los nombres originales 0.webp a 15.webp siguen funcionando como alias. La búsqueda por nombre también admite una extensión distinta si la coincidencia es única.
+
+Compartir solo la carpeta con la cuenta de servicio como Lector y habilitar Drive API en el proyecto. La publicación procesa solo las imágenes seleccionadas por filas visibles y la portada. Las fotos elegidas pasan a ser públicas como copias WebP sin metadatos. El sitio no necesita iniciar sesión. No pegar enlaces que contengan información privada en otras columnas.
+
+Se admiten JPG, PNG, WebP, GIF (primer fotograma), AVIF y TIFF. BMP y HEIC dependen de ImageMagick y sus códecs en el ejecutor. Hasta 25 MiB por archivo y 50 megapíxeles en el decodificador principal. No se importan carpetas anidadas, accesos directos, PDF ni SVG externos. Archivos incompatibles o inaccesibles usan una imagen local de respaldo. Revisar el paso node sync.mjs para conocer el total procesado.

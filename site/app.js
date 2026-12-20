@@ -10,11 +10,43 @@ function button(text,fn,cls){
   e.onclick=fn
   return e
 }
-function picture(file){
-  const img=el('img')
-  img.alt=''
-  img.loading='lazy'
+// Defer the request itself until a card approaches the viewport.
+const queue=new Set()
+let activeImages=0
+function pump(){
+  for(const img of queue){
+    if(activeImages>=4)break
+    queue.delete(img)
+    if(!img.isConnected)continue
+    activeImages++
+    loadPhoto(img,img.dataset.file).finally(()=>{activeImages--;pump()})
+  }
+}
+async function loadPhoto(img,file){
+  img.classList.remove('ready')
+  img.decoding='async'
   img.src='imagenes/'+file
+  try{await img.decode()}
+  catch{
+    if(img.getAttribute('src')!=='imagenes/'+file)return
+    img.src='imagenes/sin-foto.svg'
+  }
+  img.classList.add('ready')
+}
+const observer='IntersectionObserver' in window?new IntersectionObserver(entries=>{
+  for(const {target,isIntersecting} of entries){
+    if(!isIntersecting){queue.delete(target);continue}
+    observer.unobserve(target)
+    queue.add(target)
+  }
+  pump()
+},{rootMargin:'220px 80px'}):null
+function picture(file){
+  const img=el('img','','progressive')
+  img.alt=''
+  img.dataset.file=file
+  if(observer)observer.observe(img)
+  else{img.loading='lazy';loadPhoto(img,file)}
   return img
 }
 const normalize=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')
@@ -59,7 +91,7 @@ async function start(){
    current=x
    $('cost').replaceChildren(showPrice(x))
    const s=shops.get(x.shop)
-   $('photo').src='imagenes/'+x.img
+   loadPhoto($('photo'),x.img)
    $('label').textContent=x.type+' · '+x.status
    $('title').textContent=x.name
    $('detail').textContent=[x.info,'Imagen ilustrativa.',x.status==='Propuesta'?'Modelo sugerido. Consultá si el negocio lo ofrece.':'Consultá la disponibilidad.'].join(' ')
@@ -113,6 +145,10 @@ async function start(){
    if(onlySaved)$('selected').append(button('Mis favoritos ×',()=>{onlySaved=false;update();render()}))
    const rows=pool.filter(x=>(!category||x.type===category)&&normalize([x.name,x.type,x.info,shops.get(x.shop).name].join(' ')).includes(q))
    $('count').textContent=rows.length?rows.length+' resultados · Confirmá la disponibilidad con cada negocio.':onlySaved?'Sin resultados en favoritos. Usá el corazón para guardar productos.':'Sin resultados. Probá otra búsqueda.'
+   for(const img of $('grid').querySelectorAll('img')){
+     observer?.unobserve(img)
+     queue.delete(img)
+   }
    $('grid').replaceChildren(...rows.slice(0,limit).map(card))
    $('more').hidden=limit>=rows.length
  }

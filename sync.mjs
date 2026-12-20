@@ -1,4 +1,5 @@
-import {readFileSync,writeFileSync,existsSync} from 'node:fs'
+import {syncImages} from './drive.mjs'
+import {readFileSync,writeFileSync} from 'node:fs'
 import assert from 'node:assert/strict'
 export function pricing(amount,percent,end){
  const cents=Math.round(Number(amount)*100)
@@ -19,9 +20,7 @@ export function catalog(shops,products){
   ids.add(id)
  }
  function image(img){
-  img=img||'portada.webp'
-  assert(/^[a-zA-Z0-9_-]+\.(webp|jpg|jpeg|png)$/.test(img)&&existsSync('site/imagenes/'+img),'Imagen inválida o ausente')
-  return img
+  return String(img||'').trim()
  }
  const b=shops.filter(r=>r[7]==='Sí').map(([id,name,address,number='',permission,type='',img])=>{
   key(id)
@@ -50,6 +49,8 @@ if(process.env.SHEETS_TOKEN){
  const [shops,items]=valueRanges.map(x=>x.values)
  assert.equal(shops.shift().join('|'),'ID|Negocio|Dirección|WhatsApp|Publicar número|Rubro|Imagen|Visible')
  assert.equal(items.shift().join('|'),'ID|ID negocio|Producto|Categoría|Imagen|Estado|Visible|Descripción|Precio (C$)|Descuento (%)|Promoción hasta')
- writeFileSync('site/catalogo.json',JSON.stringify(catalog(shops,items)))
+ const data=catalog(shops,items)
+ await syncImages(data,SHEETS_TOKEN)
+ writeFileSync('site/catalogo.json',JSON.stringify(data))
 }else if(process.env.SHEET_ID)throw Error('Falta autorización')
 else JSON.parse(readFileSync('site/catalogo.json'))

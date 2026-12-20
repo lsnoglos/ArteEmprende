@@ -9,7 +9,7 @@ read -rp 'Confirmá el proyecto dedicado escribiendo su ID: ' check
 [[ "$check" == "$project" ]] || exit 2
 sa="arte-lector@$project.iam.gserviceaccount.com"
 pool="projects/$number/locations/global/workloadIdentityPools/arte-pages"
-gcloud services enable sheets.googleapis.com iam.googleapis.com iamcredentials.googleapis.com sts.googleapis.com --project="$project"
+gcloud services enable drive.googleapis.com sheets.googleapis.com iam.googleapis.com iamcredentials.googleapis.com sts.googleapis.com --project="$project"
 if ! gcloud iam service-accounts describe "$sa" --project="$project" >/dev/null 2>&1; then
   gcloud iam service-accounts create arte-lector --project="$project" --display-name="Lector de ArteEmprende"
 fi
