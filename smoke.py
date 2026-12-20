@@ -56,8 +56,13 @@ with sync_playwright() as t:
   page.close()
  # Hold all gallery downloads to prove the catalog remains interactive.
  demo=b.new_page(viewport={'width':390,'height':780})
- held=[]
- demo.route('**/imagenes/*.webp',lambda r:r.continue_() if 'portada' in r.request.url else held.append(r))
+ demo.add_init_script("""
+ let unlock
+ const gate=new Promise(resolve=>{unlock=resolve})
+ const original=HTMLImageElement.prototype.decode
+ HTMLImageElement.prototype.decode=async function(){await gate;return original.call(this)}
+ window.resumeImages=unlock
+ """)
  demo.goto('http://localhost:8123',wait_until='domcontentloaded')
  demo.wait_for_selector('.card')
  demo.wait_for_function("document.querySelector('.shop img').hasAttribute('src')")
@@ -65,8 +70,7 @@ with sync_playwright() as t:
  assert demo.locator('.card').count()==12
  demo.fill('#search','ceramica')
  assert demo.locator('.card').count()==10
- demo.unroute('**/imagenes/*.webp')
- for route in held:route.continue_()
+ demo.evaluate("window.resumeImages()")
  demo.locator('.card').first.scroll_into_view_if_needed()
  demo.wait_for_selector('.card img.ready')
  print('Carga progresiva OK')
