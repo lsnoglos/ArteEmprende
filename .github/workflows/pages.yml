@@ -12,6 +12,8 @@ concurrency:
   cancel-in-progress: false
 jobs:
   build:
+    outputs:
+      package: ${{ steps.package.outputs.name }}
     if: github.repository == 'lsnoglos/ArteEmprende' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
@@ -50,8 +52,11 @@ jobs:
       - name: Versionar los estilos y el código del catálogo
         run: |
           sed -i "s|src=\"app.js\"|src=\"app.js?v=$GITHUB_SHA\"|;s|href=\"style.css\"|href=\"style.css?v=$GITHUB_SHA\"|" site/index.html
+      - id: package
+        run: echo "name=github-pages-$GITHUB_RUN_ATTEMPT" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-pages-artifact@v3
         with:
+          name: ${{ steps.package.outputs.name }}
           path: site
   deploy:
     needs: build
@@ -65,3 +70,5 @@ jobs:
     steps:
       - id: pages
         uses: actions/deploy-pages@v4
+        with:
+          artifact_name: ${{ needs.build.outputs.package }}
