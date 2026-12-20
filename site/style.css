@@ -34,7 +34,7 @@ dialog{width:min(92%,480px);padding:0;border:0;border-radius:22px;color:inherit;
 .price strong{font-size:19px;font-weight:750;color:#164938}
 .price del{font-size:14px;color:#646960;font-weight:400}
 .sale{background:#ad391b;color:white;font-size:14px;padding:4px 9px;border-radius:20px}
-.price time,.price .estimate{width:100%;font-size:13px;font-weight:500}
+.price time{width:100%;font-size:13px;font-weight:500}
 .price time{color:#a33519}
 #cost strong{font-size:25px}
 @media(max-width:480px){.card .price strong{font-size:17px}.card .price{gap:5px}.card .price del,.card .price time{font-size:12px}}

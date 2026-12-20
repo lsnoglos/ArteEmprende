@@ -22,17 +22,22 @@ const calendar=new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Managua',year:
 const today=()=>calendar.format(new Date())
 const format=new Intl.NumberFormat('es-NI',{minimumFractionDigits:2,maximumFractionDigits:2})
 const money=cents=>'C$ '+format.format(cents/100)
+const discounted=x=>Boolean(x.cents&&x.discount&&x.until>=today())
+function inquiry(x,s){
+ const promo=discounted(x)?' con '+x.discount+'% de descuento':''
+ const text='¡Hola, '+s.name+'! Me interesa «'+x.name+'»'+promo+'. ¿Me podría dar más información sobre este producto?'
+ return 'https://wa.me/'+s.phone+'?text='+encodeURIComponent(text)
+}
 function showPrice(x){
  const line=el('section','','price')
  if(!x.cents){
    line.append(el('strong','Consultar precio'))
    return line
  }
- const offer=x.discount&&x.until>=today()
+ const offer=discounted(x)
  const total=offer?Math.round(x.cents*(100-x.discount)/100):x.cents
  line.append(el('strong',money(total)))
  if(offer)line.append(el('del',money(x.cents)),el('b','−'+x.discount+'%','sale'))
- if(x.estimated)line.append(el('span','Precio referencial','estimate'))
  if(offer)line.append(el('time','Hasta el '+x.until.split('-').reverse().join('/')))
  return line
 }
@@ -57,14 +62,15 @@ async function start(){
    $('photo').src='imagenes/'+x.img
    $('label').textContent=x.type+' · '+x.status
    $('title').textContent=x.name
-   $('detail').textContent=[x.info,'Imagen ilustrativa.',x.status==='Propuesta'?'Modelo sugerido. Consultá si el negocio lo ofrece.':'Consultá precio y disponibilidad.'].join(' ')
+   $('detail').textContent=[x.info,'Imagen ilustrativa.',x.status==='Propuesta'?'Modelo sugerido. Consultá si el negocio lo ofrece.':'Consultá la disponibilidad.'].join(' ')
    $('store').textContent=s.name
    $('address').textContent=s.address
    const active=/^505[2587]\d{7}$/.test(s.phone)
    $('pending').hidden=active
    $('contact').hidden=!active
    $('contact').removeAttribute('href')
-   if(active)$('contact').href='https://wa.me/'+s.phone+'?text='+encodeURIComponent('¡Hola, '+s.name+'! Vi en ArteEmprende «'+x.name+'». ¿Lo tienen disponible? ¿Cuál es el precio?')
+   if(active)$('contact').href=inquiry(x,s)
+   $('contact').onclick=()=>{if(active)$('contact').href=inquiry(x,s)}
    if(!dialog.open)dialog.showModal()
  }
  function card(x){

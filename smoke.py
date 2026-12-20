@@ -32,7 +32,11 @@ with sync_playwright() as t:
   import json
   with open('site/catalogo.json') as file:
    data=json.load(file)
-  data['p'][0].update(cents=50000,discount=20,until='2026-12-20',estimated=True)
+  data['p'][0].update(cents=50000,discount=20,until='2026-12-20')
+  data['b'][0]['phone']='50580000000'
+  from urllib.parse import unquote
+  def message():
+   return unquote(page.get_attribute('#contact','href'))
   page.route('**/catalogo.json*',lambda route:route.fulfill(json=data))
   page.clock.install(time='2026-12-21T05:59:30Z')
   page.goto('http://localhost:8123')
@@ -41,7 +45,10 @@ with sync_playwright() as t:
   assert '500' in page.inner_text('#cost del')
   assert '20%' in page.inner_text('#cost .sale')
   assert '20/12/2026' in page.inner_text('#cost time')
+  assert '20% de descuento' in message() and data['p'][0]['name'] in message()
+  assert 'precio' not in message()
   page.clock.fast_forward(32000)
+  assert 'descuento' not in message() and 'más información' in message()
   assert page.locator('.sale').count()==0
   assert '500' in page.inner_text('#cost strong')
   assert '500' in page.locator('.card strong').first.inner_text()

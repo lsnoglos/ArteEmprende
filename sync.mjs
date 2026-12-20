@@ -1,9 +1,9 @@
 import {readFileSync,writeFileSync,existsSync} from 'node:fs'
 import assert from 'node:assert/strict'
-export function pricing(amount,percent,end,kind){
+export function pricing(amount,percent,end){
  const cents=Math.round(Number(amount)*100)
  if(!Number.isSafeInteger(cents)||cents<=0||cents>1e10)return {}
- const data={cents,estimated:kind!=='Confirmado'}
+ const data={cents}
  const discount=Number(percent)
  // Sheets serial dates count calendar days since 1899-12-30.
  if(Number.isInteger(discount)&&discount>0&&discount<=100&&Number.isInteger(end)&&end>0&&end<=2958465){
@@ -34,22 +34,22 @@ export function catalog(shops,products){
   }
   return {id,name,address,type,img:image(img),phone}
  })
- const p=products.filter(r=>r[6]==='Sí'&&visible.has(r[1])).map(([id,shop,name,type,img,status,,info='',amount,percent,end,kind])=>{
+ const p=products.filter(r=>r[6]==='Sí'&&visible.has(r[1])).map(([id,shop,name,type,img,status,,info='',amount,percent,end])=>{
   key(id)
   assert(name&&type&&['Propuesta','Confirmado'].includes(status),'Revisar producto y estado')
-  return {id,shop,name,type,img:image(img),status,info,...pricing(amount,percent,end,kind)}
+  return {id,shop,name,type,img:image(img),status,info,...pricing(amount,percent,end)}
  })
  return {b,p}
 }
 if(process.env.SHEETS_TOKEN){
  const {SHEET_ID,SHEETS_TOKEN}=process.env
  assert(/^[\w-]+$/.test(SHEET_ID))
- const response=await fetch('https://sheets.googleapis.com/v4/spreadsheets/'+SHEET_ID+'/values:batchGet?ranges=Negocios!A1:H&ranges=Productos!A1:L&valueRenderOption=UNFORMATTED_VALUE&dateTimeRenderOption=SERIAL_NUMBER',{headers:{Authorization:'Bearer '+SHEETS_TOKEN}})
+ const response=await fetch('https://sheets.googleapis.com/v4/spreadsheets/'+SHEET_ID+'/values:batchGet?ranges=Negocios!A1:H&ranges=Productos!A1:K&valueRenderOption=UNFORMATTED_VALUE&dateTimeRenderOption=SERIAL_NUMBER',{headers:{Authorization:'Bearer '+SHEETS_TOKEN}})
  assert(response.ok,'Error de lectura de Sheets '+response.status)
  const {valueRanges}=await response.json()
  const [shops,items]=valueRanges.map(x=>x.values)
  assert.equal(shops.shift().join('|'),'ID|Negocio|Dirección|WhatsApp|Publicar número|Rubro|Imagen|Visible')
- assert.equal(items.shift().join('|'),'ID|ID negocio|Producto|Categoría|Imagen|Estado|Visible|Descripción|Precio (C$)|Descuento (%)|Promoción hasta|Tipo de precio')
+ assert.equal(items.shift().join('|'),'ID|ID negocio|Producto|Categoría|Imagen|Estado|Visible|Descripción|Precio (C$)|Descuento (%)|Promoción hasta')
  writeFileSync('site/catalogo.json',JSON.stringify(catalog(shops,items)))
 }else if(process.env.SHEET_ID)throw Error('Falta autorización')
 else JSON.parse(readFileSync('site/catalogo.json'))
