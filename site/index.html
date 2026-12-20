@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="es-NI">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'">
+<title>ArteEmprende · Artesanías de León, Nicaragua</title>
+<link rel="stylesheet" href="style.css"><script defer src="app.js"></script>
+</head>
+<body id="inicio">
+<header><a href="#inicio" class="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><defs><ellipse id="p" cx="20" cy="9" rx="4" ry="8"/></defs><g fill="#c44b27"><use href="#p"/><use href="#p" transform="rotate(45 20 20)"/><use href="#p" transform="rotate(90 20 20)"/><use href="#p" transform="rotate(135 20 20)"/><use href="#p" transform="rotate(180 20 20)"/><use href="#p" transform="rotate(225 20 20)"/><use href="#p" transform="rotate(270 20 20)"/><use href="#p" transform="rotate(315 20 20)"/></g><circle cx="20" cy="20" r="3" fill="#edaf3c"/></svg>Arte<span>Emprende</span></a>
+<nav><a href="#inicio">Inicio</a><a href="#negocios">Negocios</a><a href="#catalogo">Catálogo</a></nav>
+<button id="saved" aria-pressed="false">♡ Favoritos (0)</button></header>
+<main>
+<section class="hero"><div><small>✦ &nbsp; LEÓN, NICARAGUA</small>
+<h1>El arte de León,<br><em>en tus manos.</em></h1>
+<p>Descubrí las artesanías, los sabores y los negocios que dan vida al Parque La Merced.</p>
+<a href="#catalogo" class="cta">Explorar catálogo &nbsp; ↓</a></div>
+<img src="imagenes/portada.webp" alt="Vasija decorada, ave tallada y pulseras de colores"></section>
+<section id="negocios"><div class="line"><h2>Negocios locales</h2><div><button id="prev" aria-label="Anterior">←</button> <button id="next" aria-label="Siguiente">→</button></div></div>
+<div id="shops"></div></section>
+<section id="catalogo"><div class="line"><h2>Catálogo artesanal</h2><input type="search" id="search" placeholder="Buscar productos o negocios…" aria-label="Buscar productos o negocios"></div>
+<div id="filters"></div><div id="selected"></div>
+<p id="count" role="status">Cargando catálogo…</p>
+<div id="grid"></div><button id="more" hidden>Ver más productos ↓</button></section>
+</main>
+<footer>ArteEmprende · León, Nicaragua &nbsp; ✦ &nbsp; Imágenes ilustrativas generadas con IA. Las propuestas están sujetas a confirmación.</footer>
+<dialog aria-labelledby="title"><button id="close" aria-label="Cerrar">×</button><img id="photo" alt=""><div><small id="label"></small><h2 id="title"></h2><p id="detail"></p><strong id="store"></strong><p id="address"></p><a class="cta" id="contact" target="_blank" rel="noopener noreferrer">Pedir información ↗</a><p id="pending">WhatsApp pendiente de confirmación. Consultá en la dirección indicada.</p></div></dialog>
+</body></html>

@@ -1,11 +1,57 @@
 name: ArteEmprende
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
+  schedule:
+    - cron: '17 * * * *'
 permissions:
   contents: read
+concurrency:
+  group: arte-pages
+  cancel-in-progress: false
 jobs:
-  validar:
+  build:
+    if: github.event_name != 'schedule' || vars.SHEET_ID != ''
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
     steps:
       - uses: actions/checkout@v4
-      - run: test -f site/index.html
+        with:
+          persist-credentials: false
+      - run: node --check site/app.js && node test.mjs
+      - if: github.event_name != 'schedule'
+        run: |
+          python -m pip install playwright==1.55.0
+          python -m http.server 8123 -d site &
+          python smoke.py
+      - id: google
+        if: vars.SHEET_ID != ''
+        uses: google-github-actions/auth@v3
+        with:
+          workload_identity_provider: ${{ vars.WIF_PROVIDER }}
+          service_account: ${{ vars.SHEETS_READER }}
+          token_format: access_token
+          access_token_scopes: https://www.googleapis.com/auth/spreadsheets.readonly
+          create_credentials_file: false
+      - run: node sync.mjs
+        env:
+          SHEET_ID: ${{ vars.SHEET_ID }}
+          SHEETS_TOKEN: ${{ steps.google.outputs.access_token }}
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - id: pages
+        uses: actions/deploy-pages@v4
