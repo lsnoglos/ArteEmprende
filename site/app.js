@@ -19,7 +19,7 @@ function picture(file){
 }
 const normalize=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')
 async function start(){
- const response=await fetch('catalogo.json')
+ const response=await fetch('catalogo.json?v='+Date.now(),{cache:'no-store'})
  const {b,p}=await response.json()
  const shops=new Map(b.map(x=>[x.id,x]))
  let shop,category='',onlySaved=false,limit=12
